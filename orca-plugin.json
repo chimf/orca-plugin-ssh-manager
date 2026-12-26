@@ -1,0 +1,175 @@
+{
+  "manifestVersion": 2,
+  "id": "ssh-manager",
+  "name": "SSH 管理",
+  "version": "1.0.0",
+  "description": "面向 Orca 的专业 SSH 与 SFTP 管理插件：支持分组主机树、多种认证方式、跳板机、端口转发、交互式终端、SFTP 文件/目录直传直下，以及双击文件本地编辑保存自动回传。",
+  "license": "MIT",
+  "cover": {
+    "path": "screenshots/workspace.png",
+    "alt": "SSH 管理工作台的主机分组树和分组快速连接列表"
+  },
+  "screenshots": [
+    {
+      "path": "screenshots/files.png",
+      "alt": "左侧显示远程文件列表，右侧终端列出目录并查看示例配置文件",
+      "caption": "在同一会话中浏览 SFTP 目录并使用 SSH 终端（示例数据）"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "dist/worker.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "ssh-manager",
+        "title": "SSH 管理",
+        "icon": "terminal",
+        "entry": "panel/index.html",
+        "ui": "html",
+        "whenHidden": "keep"
+      }
+    ],
+    "commands": [
+      {
+        "id": "ssh-manager.status",
+        "title": "SSH 管理: 查看当前连接与同步状态",
+        "when": "global"
+      },
+      {
+        "id": "ssh-manager.disconnectAll",
+        "title": "SSH 管理: 断开所有 SSH 会话",
+        "when": "global"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "ssh-manager.status",
+        "key": "Mod+Shift+S",
+        "when": "global"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "ssh-manager-status",
+        "text": "SSH",
+        "icon": "terminal",
+        "tone": "neutral",
+        "tooltip": "SSH 管理（点击查看当前活跃连接与编辑同步状态）",
+        "command": "ssh-manager.status"
+      }
+    ],
+    "settings": [
+      {
+        "key": "editorMode",
+        "title": "远程文件默认打开编辑器",
+        "description": "双击左侧 SFTP 远程文件下载到本地后使用的编辑器模式。",
+        "type": "string",
+        "default": "orca",
+        "enum": ["orca", "system", "vscode", "cursor", "custom"],
+        "enumLabels": [
+          "Orca 内置编辑器（无工作区时自动回退系统编辑器）",
+          "系统默认编辑器",
+          "VS Code (code)",
+          "Cursor (cursor)",
+          "自定义外部编辑器命令"
+        ]
+      },
+      {
+        "key": "customEditorCommand",
+        "title": "自定义外部编辑器命令",
+        "description": "当编辑器模式设为自定义时执行。可用 {path} 作为文件路径占位符，留空则默认将路径作为最后一个参数追加。",
+        "type": "string",
+        "default": "",
+        "placeholder": "code --wait {path} 或 /usr/local/bin/zed"
+      },
+      {
+        "key": "editMaxFileSizeMB",
+        "title": "双击编辑大文件提醒阈值（MB）",
+        "description": "双击远程文件大小超过该阈值时先弹出确认提示，防止误下载超大文件。",
+        "type": "integer",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 500
+      },
+      {
+        "key": "defaultDownloadDir",
+        "title": "默认本地下载目录",
+        "description": "SFTP 下载文件或文件夹时的默认本地保存目录，留空则默认使用 ~/Downloads/ssh-manager。",
+        "type": "string",
+        "default": "",
+        "placeholder": "~/Downloads/ssh-manager"
+      },
+      {
+        "key": "defaultKeepaliveSec",
+        "title": "默认心跳间隔（秒）",
+        "description": "SSH KeepAlive 心跳包发送间隔，设为 0 表示关闭心跳。",
+        "type": "integer",
+        "default": 15,
+        "minimum": 0,
+        "maximum": 600
+      },
+      {
+        "key": "defaultTimeoutSec",
+        "title": "默认连接超时（秒）",
+        "description": "建立 SSH 连接及测试连通性时的默认超时时间。",
+        "type": "integer",
+        "default": 15,
+        "minimum": 3,
+        "maximum": 120
+      },
+      {
+        "key": "hostKeyPolicy",
+        "title": "主机密钥指纹校验策略",
+        "description": "首次连接未知主机时的处理方式；若已知主机指纹发生变更，始终弹出安全告警。",
+        "type": "string",
+        "default": "ask",
+        "enum": ["ask", "accept-new"],
+        "enumLabels": [
+          "每次未知主机弹窗确认（推荐）",
+          "首次连接自动信任，仅在指纹变更时告警"
+        ]
+      },
+      {
+        "key": "showHiddenFiles",
+        "title": "SFTP 默认显示隐藏文件",
+        "description": "是否在左侧远程文件列表中默认显示以点（.）开头的隐藏文件。",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "notifyOnAutoUpload",
+        "title": "自动上传成功时显示桌面通知",
+        "description": "本地保存并成功回传远程服务器时发送 Orca 通知；权限不足或上传失败时始终强制通知。",
+        "type": "boolean",
+        "default": true
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "secrets:own"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "notifications:show"
+    },
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "terminal:send"
+    }
+  ]
+}

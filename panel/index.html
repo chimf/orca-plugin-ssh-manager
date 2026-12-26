@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SSH 管理</title>
+    <link rel="stylesheet" href="./xterm.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" class="ssh-root">
+      <div class="boot-screen">
+        <div class="boot-spinner"></div>
+        <div class="boot-label">正在初始化 SSH 管理工作台…</div>
+      </div>
+    </div>
+    <div id="modal-root"></div>
+    <div id="connection-root" aria-live="polite"></div>
+    <div id="context-menu-root"></div>
+    <div id="toast-root"></div>
+    <input id="hidden-file-input" type="file" multiple style="display: none" />
+    <input id="hidden-folder-input" type="file" webkitdirectory directory multiple style="display: none" />
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

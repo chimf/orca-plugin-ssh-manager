@@ -1,0 +1,27 @@
+{
+  "name": "orca-plugin-ssh-manager",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Orca SSH & SFTP management plugin with interactive terminal, grouped hosts, jump host, port forwarding, and edit-on-save remote sync.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:clean": "node scripts/build.mjs && rm -rf node_modules",
+    "typecheck": "tsc --noEmit",
+    "test": "orca plugin test . --json",
+    "validate": "orca plugin validate . --json",
+    "check": "orca plugin check . --json",
+    "inspect": "orca plugin inspect . --json"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "ssh2": "^1.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/ssh2": "^1.15.6",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  }
+}
